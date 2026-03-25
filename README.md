@@ -1,5 +1,11 @@
 # Order to Cash Graph Explorer
 
+**GitHub:** [4xush/sap-o2c-graph-intelligence](https://github.com/4xush/sap-o2c-graph-intelligence)
+
+```bash
+git clone https://github.com/4xush/sap-o2c-graph-intelligence.git
+```
+
 ## Architecture Decisions
 
 ### Database Choice: SQLite
@@ -50,11 +56,3 @@ cd node_modules/better-sqlite3 && rm -rf build && npx node-gyp rebuild -j1
 ### Data layout
 
 Place SAP extract folders under `./data/` using the names expected by the seed script (for example `sales_order_headers`, `billing_document_items`). The seeder reads `.csv` and `.jsonl` files in each folder and maps them to SQLite tables.
-
-## Deploy notes
-
-Vercel serverless deployments do not provide a durable local SQLite file. For production-like hosting, use **Railway** or **Render** with a persistent volume for `o2c.db`, or demo locally and expose with **ngrok**.
-
-## AI Coding Session
-
-Built with Cursor AI using Claude Sonnet. Session logs: [cursor-session.md](./cursor-session.md)

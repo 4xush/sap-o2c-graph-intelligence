@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ForceGraphMethods, NodeObject } from "react-force-graph-2d";
 import { GraphErrorBoundary } from "./GraphErrorBoundary";
 import { NodeInspector } from "./NodeInspector";
 
-const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), {
+const GraphForcePlot = dynamic(() => import("./GraphForcePlot"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full min-h-0 items-center justify-center">
@@ -39,7 +40,7 @@ interface NodeData extends GraphNode {
 }
 
 export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps) {
-  const fgRef = useRef<{ zoom: (k: number) => void; centerAt: (x: number, y: number) => void } | null>(null);
+  const fgRef = useRef<ForceGraphMethods<NodeObject> | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [emptyMsg, setEmptyMsg] = useState<string | null>(null);
@@ -54,7 +55,6 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
     connections: number;
   } | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
-  const [minimized, setMinimized] = useState(false);
   const [hideGranular, setHideGranular] = useState(false);
 
   const highlightSet = useMemo(() => new Set(highlightNodeIds), [highlightNodeIds]);
@@ -126,8 +126,18 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
   }, []);
 
   const zoomReset = useCallback(() => {
-    const fg = fgRef.current as unknown as { zoomToFit?: (dur: number, pad: number) => void } | null;
-    fg?.zoomToFit?.(400, 40);
+    const fg = fgRef.current;
+    if (!fg) return;
+    const fit = () => {
+      try {
+        fg.zoomToFit(400, 48);
+      } catch {
+        /* ignore */
+      }
+    };
+    fit();
+    requestAnimationFrame(fit);
+    window.setTimeout(fit, 50);
   }, []);
 
   if (loading && graphData.nodes.length === 0) {
@@ -166,26 +176,8 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
   }
 
   return (
-    <div
-      className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white ${minimized ? "max-h-48 shrink-0" : ""}`}
-    >
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
       <div className="absolute left-3 top-3 z-20 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setMinimized((m) => !m)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 shadow-sm hover:bg-gray-50"
-          title="Minimize"
-        >
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
-            />
-          </svg>
-          Minimize
-        </button>
         <button
           type="button"
           onClick={() => setHideGranular((g) => !g)}
@@ -216,10 +208,9 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
       </div>
 
       <GraphErrorBoundary>
-        <div className={minimized ? "h-44 shrink-0" : "min-h-0 flex-1"}>
-          <ForceGraph2D
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ref={fgRef as any}
+        <div className="min-h-0 flex-1">
+          <GraphForcePlot
+            graphApiRef={fgRef}
             graphData={filteredData}
             backgroundColor="#ffffff"
             linkColor={() => "rgba(148, 163, 184, 0.55)"}
