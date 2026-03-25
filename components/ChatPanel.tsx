@@ -13,9 +13,11 @@ export interface ChatMessage {
 
 interface ChatPanelProps {
   onHighlightNodes: (ids: string[]) => void;
+  /** Fixed width in px when sidebar layout (desktop). Omit for full-width stacked layout. */
+  widthPx?: number;
 }
 
-export function ChatPanel({ onHighlightNodes }: ChatPanelProps) {
+export function ChatPanel({ onHighlightNodes, widthPx }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -139,7 +141,16 @@ export function ChatPanel({ onHighlightNodes }: ChatPanelProps) {
   }, [busy, input, messages, onHighlightNodes]);
 
   return (
-    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-hidden border-l border-gray-200 bg-white lg:w-[380px] lg:max-w-[380px] lg:flex-none lg:self-stretch">
+    <aside
+      className={`flex min-h-0 flex-col overflow-hidden border-l border-gray-200 bg-white ${
+        widthPx != null
+          ? "w-full min-w-0 flex-none self-stretch lg:w-auto"
+          : "w-full min-w-0 flex-1"
+      }`}
+      style={
+        widthPx != null ? { width: widthPx, minWidth: 280, maxWidth: 700 } : undefined
+      }
+    >
       <div className="shrink-0 border-b border-gray-100 px-5 py-4">
         <h2 className="text-lg font-bold text-gray-900">Chat with Graph</h2>
         <p className="text-sm text-gray-500">Order to Cash</p>

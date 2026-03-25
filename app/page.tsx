@@ -1,14 +1,51 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/ChatPanel";
 import { GraphCanvas } from "@/components/GraphCanvas";
 
+const CHAT_WIDTH_MIN = 280;
+const CHAT_WIDTH_MAX = 700;
+
 export default function HomePage() {
   const [highlightNodeIds, setHighlightNodeIds] = useState<string[]>([]);
+  const [chatWidth, setChatWidth] = useState(380);
+  const [isLg, setIsLg] = useState(false);
+  const isResizing = useRef(false);
 
   const onHighlightNodes = useCallback((ids: string[]) => {
     setHighlightNodeIds(ids);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const apply = () => setIsLg(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
+  const onResizeHandleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    const prevUserSelect = document.body.style.userSelect;
+    document.body.style.userSelect = "none";
+
+    const onMove = (ev: MouseEvent) => {
+      if (!isResizing.current) return;
+      const w = window.innerWidth - ev.clientX;
+      setChatWidth(Math.min(CHAT_WIDTH_MAX, Math.max(CHAT_WIDTH_MIN, w)));
+    };
+
+    const onUp = () => {
+      isResizing.current = false;
+      document.body.style.userSelect = prevUserSelect;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   }, []);
 
   return (
@@ -38,7 +75,19 @@ export default function HomePage() {
         <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-4 lg:flex-[1.86] lg:p-5">
           <GraphCanvas highlightNodeIds={highlightNodeIds} />
         </main>
-        <ChatPanel onHighlightNodes={onHighlightNodes} />
+        {isLg ? (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize chat panel"
+            onMouseDown={onResizeHandleMouseDown}
+            className="w-1 shrink-0 cursor-col-resize self-stretch border-l border-r border-transparent bg-gray-200/80 hover:bg-blue-300/60 active:bg-blue-400/70"
+          />
+        ) : null}
+        <ChatPanel
+          onHighlightNodes={onHighlightNodes}
+          widthPx={isLg ? chatWidth : undefined}
+        />
       </div>
     </div>
   );
