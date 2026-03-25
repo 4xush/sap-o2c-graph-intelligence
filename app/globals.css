@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-app: #f8f9fa;
+}
+
+body {
+  background-color: var(--bg-app);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(1.15);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes node-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(234, 179, 8, 0.9));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(234, 179, 8, 1));
+  }
+}
+
+.graph-node-highlight {
+  animation: node-glow 1.2s ease-in-out infinite;
+}

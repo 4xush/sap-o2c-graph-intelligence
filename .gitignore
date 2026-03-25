@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+*.db
+*.db-wal
+*.db-shm
+.env*.local
+!.env.example
+.DS_Store
+*.log
+data/
