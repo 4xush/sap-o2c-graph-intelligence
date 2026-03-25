@@ -12,7 +12,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F9FA]">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#F8F9FA]">
       <header className="flex shrink-0 items-center gap-2 border-b border-gray-200 bg-white px-4 py-3">
         <svg
           className="h-5 w-5 text-gray-500"
@@ -34,8 +34,8 @@ export default function HomePage() {
         </nav>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <main className="flex min-h-0 min-w-0 flex-[1.86] flex-col p-4 lg:p-5">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-4 lg:flex-[1.86] lg:p-5">
           <GraphCanvas highlightNodeIds={highlightNodeIds} />
         </main>
         <ChatPanel onHighlightNodes={onHighlightNodes} />

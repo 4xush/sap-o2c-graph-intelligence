@@ -1,24 +1,73 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import type { Components } from "react-markdown";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
-function renderBold(text: string): ReactNode {
-  const parts = text.split(/\*\*(.+?)\*\*/g);
-  if (parts.length === 1) return text;
-  const out: ReactNode[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    if (i % 2 === 1) {
-      out.push(
-        <strong key={i} className="font-semibold text-gray-900">
-          {parts[i]}
-        </strong>
+const agentMarkdownComponents: Components = {
+  table: ({ children }) => (
+    <div className="my-2 overflow-x-auto">
+      <table className="min-w-full border-collapse text-sm">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => <thead className="bg-gray-50">{children}</thead>,
+  th: ({ children }) => (
+    <th className="border border-gray-200 px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-600">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="border border-gray-200 px-3 py-2 text-gray-800">{children}</td>
+  ),
+  tr: ({ children }) => <tr className="even:bg-gray-50">{children}</tr>,
+  p: ({ children }) => <p className="mb-2 leading-relaxed">{children}</p>,
+  strong: ({ children }) => <strong className="font-semibold text-gray-900">{children}</strong>,
+  ul: ({ children }) => <ul className="mb-2 list-inside list-disc space-y-1">{children}</ul>,
+  li: ({ children }) => <li className="text-gray-700">{children}</li>,
+  ol: ({ children }) => <ol className="mb-2 list-inside list-decimal space-y-1">{children}</ol>,
+  h1: ({ children }) => (
+    <h3 className="mb-2 mt-3 text-base font-semibold text-gray-900 first:mt-0">{children}</h3>
+  ),
+  h2: ({ children }) => (
+    <h4 className="mb-2 mt-2 text-sm font-semibold text-gray-900 first:mt-0">{children}</h4>
+  ),
+  h3: ({ children }) => (
+    <h4 className="mb-2 mt-2 text-sm font-semibold text-gray-900 first:mt-0">{children}</h4>
+  ),
+  hr: () => <hr className="my-3 border-gray-200" />,
+  blockquote: ({ children }) => (
+    <blockquote className="mb-2 border-l-4 border-gray-200 pl-3 text-gray-600">{children}</blockquote>
+  ),
+  code: ({ className, children, ...props }) => {
+    const inline = !className;
+    if (inline) {
+      return (
+        <code
+          className="rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.85em] text-gray-800"
+          {...props}
+        >
+          {children}
+        </code>
       );
-    } else if (parts[i]) {
-      out.push(<span key={i}>{parts[i]}</span>);
     }
-  }
-  return <>{out}</>;
-}
+    return (
+      <code className={className} {...props}>
+        {children}
+      </code>
+    );
+  },
+  pre: ({ children }) => (
+    <pre className="mb-2 overflow-x-auto rounded-lg bg-gray-900 p-3 font-mono text-xs leading-relaxed text-gray-100">
+      {children}
+    </pre>
+  ),
+  a: ({ href, children }) => (
+    <a href={href} className="font-medium text-blue-600 underline-offset-2 hover:underline" target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  ),
+};
 
 interface MessageBubbleProps {
   role: "user" | "assistant";
@@ -56,7 +105,11 @@ export function MessageBubble({ role, content, sql, rowCount }: MessageBubblePro
           <span className="text-xs text-gray-500">Graph Agent</span>
         </div>
         <div className="rounded-xl border border-gray-100 bg-white px-4 py-3 text-sm leading-relaxed text-gray-800 shadow-sm">
-          <div className="whitespace-pre-wrap">{renderBold(content)}</div>
+          <div className="min-w-0 break-words [&:first-child]:mt-0">
+            <ReactMarkdown remarkPlugins={[remarkGfm]} components={agentMarkdownComponents}>
+              {content}
+            </ReactMarkdown>
+          </div>
           {typeof rowCount === "number" && sql && (
             <p className="mt-3 text-xs text-gray-500">Based on {rowCount} records</p>
           )}

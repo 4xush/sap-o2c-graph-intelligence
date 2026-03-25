@@ -10,24 +10,26 @@
     "seed": "npx ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/seed.ts"
   },
   "dependencies": {
+    "autoprefixer": "^10.4.19",
+    "better-sqlite3": "^9.4.3",
     "next": "14.2.0",
+    "openai": "^4.47.1",
+    "papaparse": "^5.4.1",
+    "postcss": "^8.4.38",
     "react": "^18",
     "react-dom": "^18",
-    "better-sqlite3": "^9.4.3",
-    "openai": "^4.47.1",
     "react-force-graph-2d": "^1.25.5",
-    "papaparse": "^5.4.1",
-    "tailwindcss": "^3.4.1",
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.38"
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tailwindcss": "^3.4.1"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.10",
     "@types/node": "^20",
+    "@types/papaparse": "^5.3.14",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@types/papaparse": "^5.3.14",
-    "typescript": "^5",
-    "ts-node": "^10.9.2"
+    "ts-node": "^10.9.2",
+    "typescript": "^5"
   }
 }

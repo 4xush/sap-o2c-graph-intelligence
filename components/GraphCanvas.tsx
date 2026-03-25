@@ -8,7 +8,7 @@ import { NodeInspector } from "./NodeInspector";
 const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full min-h-[400px] items-center justify-center">
+    <div className="flex h-full min-h-0 items-center justify-center">
       <div className="h-10 w-10 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500" />
     </div>
   ),
@@ -132,7 +132,7 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
 
   if (loading && graphData.nodes.length === 0) {
     return (
-      <div className="flex h-full min-h-[400px] items-center justify-center rounded-xl border border-gray-200 bg-white">
+      <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center rounded-xl border border-gray-200 bg-white">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-gray-200 border-t-blue-500" />
           <p className="text-sm text-gray-500">Loading graph…</p>
@@ -143,7 +143,7 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
 
   if (emptyMsg) {
     return (
-      <div className="flex h-full min-h-[400px] flex-col items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-8 text-center">
+      <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white p-8 text-center">
         <p className="text-sm font-medium text-gray-800">No graph data yet</p>
         <p className="text-sm text-gray-500">{emptyMsg}</p>
       </div>
@@ -152,7 +152,7 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
 
   if (error) {
     return (
-      <div className="flex h-full min-h-[400px] flex-col items-center justify-center gap-3 rounded-xl border border-red-100 bg-red-50/30 p-8">
+      <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-red-100 bg-red-50/30 p-8">
         <p className="text-sm text-red-800">{error}</p>
         <button
           type="button"
@@ -167,7 +167,7 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
 
   return (
     <div
-      className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white ${minimized ? "max-h-48" : ""}`}
+      className={`relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white ${minimized ? "max-h-48 shrink-0" : ""}`}
     >
       <div className="absolute left-3 top-3 z-20 flex gap-2">
         <button
@@ -216,7 +216,7 @@ export function GraphCanvas({ highlightNodeIds, onGraphEmpty }: GraphCanvasProps
       </div>
 
       <GraphErrorBoundary>
-        <div className={minimized ? "h-44" : "h-[min(72vh,640px)] min-h-[320px] flex-1"}>
+        <div className={minimized ? "h-44 shrink-0" : "min-h-0 flex-1"}>
           <ForceGraph2D
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             ref={fgRef as any}

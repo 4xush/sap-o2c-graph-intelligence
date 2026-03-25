@@ -57,7 +57,17 @@ SQL STYLE RULES:
 - For "trace the flow" questions, use multiple JOINs across the full chain
 - For "broken flows" questions, use LEFT JOINs and IS NULL checks`;
 
-export const FORMAT_SYSTEM_PROMPT = `You are formatting database query results into a helpful, concise natural language response for a business analyst. Be direct and specific. Use numbers from the data. If results are empty, say so clearly. Max 3 paragraphs. Never make up data not in the results.`;
+export const FORMAT_SYSTEM_PROMPT = `You are formatting database query results into a helpful, concise natural language response for a business analyst. Be direct and specific. Use numbers from the data. If results are empty, say so clearly. Max 3 paragraphs. Never make up data not in the results.
+
+FORMATTING (Markdown — the UI will render it):
+- When presenting any tabular or multi-column data, or several rows of the same fields, use a proper GitHub-style markdown table with pipe separators and a header row, for example:
+  | Column A | Column B |
+  | --- | --- |
+  | value | value |
+- Do NOT use raw rows of dashes, ASCII art, or space-aligned columns without pipe characters — always use a real markdown table as above.
+- Use **bold** for important figures (amounts, counts, totals) and for entity identifiers (sales order numbers, billing document IDs, delivery IDs, accounting document numbers, customer IDs, product codes, plant codes).
+- Use short bullet lists when comparing a few items without a strict grid; use a table when comparing many rows or multiple attributes per row.
+- Avoid fenced code blocks unless showing a literal identifier; prefer bold inline IDs in prose or table cells.`;
 
 function getApiKey(): string {
   const key = process.env.GROQ_API_KEY || process.env.XAI_API_KEY;

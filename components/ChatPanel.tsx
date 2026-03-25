@@ -139,13 +139,16 @@ export function ChatPanel({ onHighlightNodes }: ChatPanelProps) {
   }, [busy, input, messages, onHighlightNodes]);
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-l border-gray-200 bg-white lg:w-[380px]">
-      <div className="border-b border-gray-100 px-5 py-4">
+    <aside className="flex min-h-0 w-full flex-1 flex-col overflow-hidden border-l border-gray-200 bg-white lg:w-[380px] lg:max-w-[380px] lg:flex-none lg:self-stretch">
+      <div className="shrink-0 border-b border-gray-100 px-5 py-4">
         <h2 className="text-lg font-bold text-gray-900">Chat with Graph</h2>
         <p className="text-sm text-gray-500">Order to Cash</p>
       </div>
 
-      <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div
+        ref={listRef}
+        className="min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-4 py-4"
+      >
         {messages.map((m) => (
           <MessageBubble
             key={m.id}
@@ -170,7 +173,7 @@ export function ChatPanel({ onHighlightNodes }: ChatPanelProps) {
         )}
       </div>
 
-      <div className="border-t border-gray-100 p-4">
+      <div className="shrink-0 border-t border-gray-100 p-4">
         <div className="mb-3 flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
