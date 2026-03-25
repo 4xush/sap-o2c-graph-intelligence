@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && npx ts-node scripts/seed.ts",
     "start": "next start",
     "lint": "next lint",
-    "seed": "npx ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/seed.ts"
+    "seed": "npx ts-node scripts/seed.ts"
   },
   "dependencies": {
     "autoprefixer": "^10.4.19",

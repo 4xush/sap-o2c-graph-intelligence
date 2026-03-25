@@ -206,11 +206,16 @@ CREATE TABLE IF NOT EXISTS customer_sales_area_assignments (
 `;
 
 function getDbPath(): string {
-  const url = process.env.DATABASE_URL || "./data/o2c.db";
-  if (url.startsWith("file:")) {
-    return url.replace(/^file:/, "");
+  const defaultPath = path.join(process.cwd(), "data", "o2c.db");
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) {
+    return defaultPath;
   }
-  return path.resolve(process.cwd(), url);
+  if (url.startsWith("file:")) {
+    const raw = url.replace(/^file:/, "");
+    return path.isAbsolute(raw) ? raw : path.join(process.cwd(), raw);
+  }
+  return path.isAbsolute(url) ? url : path.join(process.cwd(), url);
 }
 
 let dbInstance: Database.Database | null = null;

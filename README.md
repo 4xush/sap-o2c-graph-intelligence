@@ -43,9 +43,10 @@ Chose JSON-only output format to ensure reliable parsing without markdown stripp
 npm install
 # Copy .env.example to .env.local and set GROQ_API_KEY (from https://console.groq.com)
 cp .env.example .env.local
-npm run seed        # ingest CSV/JSONL files from ./data into SQLite
 npm run dev         # start the app at http://localhost:3000
 ```
+
+`npm run build` runs `next build` and then ingests `./data` into SQLite at `data/o2c.db` (absolute path: `path.join(process.cwd(), "data", "o2c.db")` when `DATABASE_URL` is unset). For a manual re-ingest locally, run `npm run seed`.
 
 If `npm run seed` fails with a missing `better_sqlite3.node` binding, rebuild the addon (parallel builds occasionally fail on some systems):
 
